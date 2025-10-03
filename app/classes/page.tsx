@@ -46,6 +46,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 export default function ClassesPage() {
   const [classes, setClasses] = useState<Timetable[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
+  const [module, setModule] = useState< { id: string; name: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -57,8 +58,10 @@ export default function ClassesPage() {
   const [newClass, setNewClass] = useState<NewTimetable>({
     subject: "",
     subject_code: "",
+    subject_type:"",
     instructor_name: "",
     department_id: "",
+    module_id: "",
     day_of_week: 1,
     start_time: "",
     end_time: "",
@@ -66,7 +69,7 @@ export default function ClassesPage() {
     tolerance_minutes: 30,
     semester: "Fall 2024",
     academic_year: "2024-2025",
-    timezone: "UTC"
+    timezone: "UTC+3"
   })
 
   const [selectedClassId, setSelectedClassId] = useState<string | undefined>()
@@ -75,15 +78,20 @@ export default function ClassesPage() {
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof NewTimetable, string>>>({})
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("")
+  const [selectedModuleId, setSelectedModuleId] = useState<string>("")
+
 
   const validateForm = () => {
     const errors: Partial<Record<keyof NewTimetable, string>> = {}
-    
+
     if (!newClass.subject) errors.subject = "Subject is required"
     if (!newClass.subject_code) errors.subject_code = "Subject code is required"
     if (!newClass.instructor_name) errors.instructor_name = "Instructor name is required"
     if (!newClass.department_id || newClass.department_id.trim() === "") {
       errors.department_id = "Department is required"
+    }
+     if (!newClass.module_id || newClass.module_id.trim() === "") {
+      errors.module_id = "Module is required"
     }
     if (!newClass.start_time) errors.start_time = "Start time is required"
     if (!newClass.end_time) errors.end_time = "End time is required"
@@ -124,7 +132,8 @@ export default function ClassesPage() {
     try {
       const payload = {
         ...newClass,
-        department_id: selectedDepartmentId
+        department_id: selectedDepartmentId,
+        module_id: selectedModuleId
       };
 
       console.log('Sending payload:', payload);
@@ -146,8 +155,10 @@ export default function ClassesPage() {
       setNewClass({
         subject: "",
         subject_code: "",
+        subject_type:"",
         instructor_name: "",
         department_id: "",
+        module_id: "",
         day_of_week: 1,
         start_time: "",
         end_time: "",
@@ -155,11 +166,11 @@ export default function ClassesPage() {
         tolerance_minutes: 30,
         semester: "Fall 2024",
         academic_year: "2024-2025",
-        timezone: "UTC"
+        timezone: "UTC+3"
       })
       setSelectedDepartmentId("");
       setAddDialogOpen(false)
-      
+
       // Refresh both departments and classes
       await Promise.all([fetchDepartments(), fetchClasses()])
     } catch (err: any) {
@@ -186,6 +197,20 @@ export default function ClassesPage() {
     }
   }
 
+  const fetchModules = async () => {
+    try {
+      const data = await fetchApi<{ id: string; name: string; color: string }[]>(API_ENDPOINTS.modules)
+      setModule(data)
+    } catch (err) {
+      console.error('Failed to fetch modules:', err)
+      toast({
+        title: "Error",
+        description: "Failed to load modules. Please refresh the page.",
+        variant: "destructive",
+      })
+    }
+  }
+
   const fetchClasses = async () => {
     try {
       setLoading(true)
@@ -206,11 +231,16 @@ export default function ClassesPage() {
     fetchDepartments()
   }, [])
 
+
+   useEffect(() => {
+    fetchModules()
+  }, [])
+
   useEffect(() => {
     fetchClasses()
   }, [selectedDepartment, selectedDay])
 
-  const filteredClasses = classes.filter(cls => 
+  const filteredClasses = classes.filter(cls =>
     cls.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
     cls.subject_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
     cls.instructor_name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -239,9 +269,9 @@ export default function ClassesPage() {
         </div>
         <div className="flex items-center space-x-4">
           <Button onClick={() => setAddDialogOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Class
-              </Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Class
+          </Button>
         </div>
       </div>
 
@@ -290,35 +320,35 @@ export default function ClassesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-6">
         {filteredClasses.map((cls) => (
           <Card key={cls.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex justify-between items-start">
-                    <div>
+            <CardHeader className="pb-2">
+              <div className="flex justify-between items-start">
+                <div>
                   <CardTitle>{cls.subject}</CardTitle>
                   <CardDescription>{cls.subject_code}</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex items-center text-sm">
-                      <BookOpen className="mr-2 h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center text-sm">
+                  <BookOpen className="mr-2 h-4 w-4 text-muted-foreground" />
                   <span>{departments.find(d => d.id === cls.department_id)?.name || 'Unknown Department'}</span>
-                    </div>
-                    <div className="flex items-center text-sm">
-                      <User className="mr-2 h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex items-center text-sm">
+                  <User className="mr-2 h-4 w-4 text-muted-foreground" />
                   <span>{cls.instructor_name}</span>
-                    </div>
-                    <div className="flex items-center text-sm">
-                      <Clock className="mr-2 h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex items-center text-sm">
+                  <Clock className="mr-2 h-4 w-4 text-muted-foreground" />
                   <span>{cls.start_time} - {cls.end_time}</span>
-                    </div>
-                    <div className="flex items-center text-sm">
-                      <Users className="mr-2 h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex items-center text-sm">
+                  <Users className="mr-2 h-4 w-4 text-muted-foreground" />
                   <span>Room: {cls.room}</span>
-                    </div>
+                </div>
 
-                    <div className="flex space-x-2 pt-2">
-                  <Button 
+                <div className="flex space-x-2 pt-2">
+                  <Button
                     className="flex-1"
                     onClick={() => {
                       setSelectedClassId(cls.id)
@@ -327,23 +357,23 @@ export default function ClassesPage() {
                   >
                     View Attendance
                   </Button>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     className="flex-1"
                     onClick={() => {
                       setSelectedClassId(cls.id)
                       setDetailsOpen(true)
                     }}
                   >
-                        <Calendar className="mr-2 h-4 w-4" />
-                        Schedule
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Schedule
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       <ClassAttendanceDialog
         classId={selectedClassId}
@@ -398,6 +428,61 @@ export default function ClassesPage() {
                 )}
               </div>
             </div>
+
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="subject_code" className="text-right">
+                Class Type
+              </Label>
+              <div className="col-span-3">
+                <Input
+                  id="subject_code"
+                  value={newClass.subject_type}
+                  onChange={(e) => setNewClass({ ...newClass, subject_type: e.target.value })}
+                  placeholder="Seminar"
+                  className={formErrors.subject_code ? "border-red-500" : ""}
+                />
+                {formErrors.subject_code && (
+                  <p className="text-red-500 text-sm mt-1">{formErrors.subject_code}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="department" className="text-right">
+                Module
+              </Label>
+              <div className="col-span-3">
+                <Select
+                  value={selectedModuleId}
+                  onValueChange={(value) => {
+                    console.log('Selected Module ID:', value);
+                    setSelectedModuleId(value);
+                    setNewClass(prev => ({
+                      ...prev,
+                      module_id: value
+                    }));
+                  }}
+                >
+                  <SelectTrigger className={formErrors.module_id ? "border-red-500" : ""}>
+                    <SelectValue placeholder="Select module" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {module.map((modl) => (
+                      <SelectItem key={modl.id} value={modl.id}>
+                        {modl.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formErrors.module_id && (
+                  <p className="text-red-500 text-sm mt-1">{formErrors.module_id}</p>
+                )}
+                <p className="text-xs text-gray-500 mt-1">
+                  {/* Current Module ID: {selectedModuleId || 'none'} */}
+                </p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="department" className="text-right">
                 Department
@@ -429,7 +514,7 @@ export default function ClassesPage() {
                   <p className="text-red-500 text-sm mt-1">{formErrors.department_id}</p>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  Current department ID: {selectedDepartmentId || 'none'}
+                  {/* Current department ID: {selectedDepartmentId || 'none'} */}
                 </p>
               </div>
             </div>

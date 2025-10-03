@@ -12,6 +12,10 @@ export const API_ENDPOINTS = {
   // Department endpoints
   departments: `${API_BASE_URL}/departments`,
 
+  // Module endpoints
+  modules:`${API_BASE_URL}/modules`,
+  createmodule:`${API_BASE_URL}/modules`,
+
   // Student endpoints
   studentStats: (department?: string, attendance?: 'low' | 'perfect' | 'all') => {
     const params = new URLSearchParams();
@@ -19,11 +23,16 @@ export const API_ENDPOINTS = {
     if (attendance) params.append('attendance', attendance);
     return `${API_BASE_URL}/students/stats?${params.toString()}`;
   },
+
+  // authentication endpoints
+  studentRegister: `${API_BASE_URL}/register`,
+  studentLogin: `${API_BASE_URL}/login`,
   studentSearch: (query: string) => `${API_BASE_URL}/students/search?q=${encodeURIComponent(query)}`,
   studentDetails: (id: string) => `${API_BASE_URL}/students/${id}`,
   studentAttendance: (id: string) => `${API_BASE_URL}/students/${id}/attendance`,
   studentNotify: (id: string) => `${API_BASE_URL}/students/${id}/notify`,
   studentMarkAbsent: (id: string) => `${API_BASE_URL}/students/${id}/mark-absent`,
+
 
   // Timetable endpoints
   todayClasses: `${API_BASE_URL}/timetables/today`,
@@ -94,7 +103,8 @@ export interface Student {
   student_id: string;
   name: string;
   email: string;
-  department?: string;
+  department: string;
+  // department_id: string;
   attendance_rate: number;
   classes_attended: number;
   total_classes: number;
@@ -108,7 +118,7 @@ export interface StudentStats {
     low_attendance_count: number;
     perfect_attendance_count: number;
   };
-  departments: string[];
+  departments: Department[];
   students: Student[];
 }
 
@@ -118,6 +128,8 @@ export interface Timetable {
   subject: string;
   instructor_name: string;
   subject_code: string;
+  subject_type: string;
+  module_id: string;
   department_id: string;
   day_of_week: number;
   start_time: string;
@@ -133,8 +145,10 @@ export interface Timetable {
 export interface NewTimetable {
   subject: string;
   subject_code: string;
+  subject_type: string;
   instructor_name: string;
   department_id: string;
+  module_id: string;
   day_of_week: number;
   start_time: string;
   end_time: string;
@@ -148,6 +162,22 @@ export interface NewTimetable {
 export interface Department {
   id: string;
   name: string;
+  departments: Department[]
+}
+
+export interface Module {
+  id: string;
+  name: string;
+  color: string;
+  created_at?: string;
+  updated_at?: string;
+  module: Module[];
+}
+
+export interface NewModule {
+  name: string;
+  color: string;
+  // module: Module[];
 }
 
 export interface ScannerStats {
@@ -226,6 +256,18 @@ export interface TopStudent {
 export interface StudentStats {
   distribution: StudentDistribution[];
   top_students: TopStudent[];
+}
+
+
+
+export interface StudentRegister{
+  name: string;
+  full_name: string;
+  email: string;
+  password: string;
+  role: 'student' | 'staff';
+  student_id: string;
+  department_id: string;
 }
 
 export async function fetchApi<T>(

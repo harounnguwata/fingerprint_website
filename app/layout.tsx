@@ -1,5 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { Toaster } from "@/components/ui/toaster"
 import {
   Activity,
   Calendar,
@@ -75,6 +76,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                           </a>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
+
+                      <SidebarMenuItem>
+                        <SidebarMenuButton asChild>
+                          <a href="/departments">
+                            <Home />
+                            <span>Modules</span>
+                          </a>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+
                       <SidebarMenuItem>
                         <SidebarMenuButton asChild>
                           <a href="/todays-classes">
@@ -119,6 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <div className="flex-1 flex flex-col overflow-hidden">{children}</div>
           </div>
+          <Toaster />
         </SidebarProvider>
       </body>
     </html>

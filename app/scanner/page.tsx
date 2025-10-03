@@ -109,7 +109,7 @@ export default function ScannerPage() {
           <CardContent>
             <div className="text-3xl font-bold">{stats?.current_class?.subject_code || 'No Active Class'}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              {stats?.current_class 
+              {stats?.current_class
                 ? `${stats.current_class.subject} (${stats.current_class.start_time} - ${stats.current_class.end_time})`
                 : 'Waiting for next class'}
             </p>
@@ -191,7 +191,7 @@ export default function ScannerPage() {
             <CardHeader>
               <CardTitle>Attendance Tracking</CardTitle>
               <CardDescription>
-                {stats?.current_class 
+                {stats?.current_class
                   ? `Current class: ${stats.current_class.subject} (${stats.current_class.subject_code})`
                   : 'No active class'}
               </CardDescription>
@@ -231,11 +231,10 @@ export default function ScannerPage() {
                             <td className="py-3 px-4">{record.student_id}</td>
                             <td className="py-3 px-4">{record.time_in}</td>
                             <td className="py-3 px-4">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                record.status === 'late' 
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${record.status === 'late'
                                   ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
                                   : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                              }`}>
+                                }`}>
                                 {record.status === 'late' ? 'Late' : 'Present'}
                               </span>
                             </td>
@@ -296,13 +295,12 @@ export default function ScannerPage() {
                             <td className="py-3 px-4">{record.student_name}</td>
                             <td className="py-3 px-4">{record.student_id}</td>
                             <td className="py-3 px-4">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                record.status === 'present'
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${record.status === 'present'
                                   ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
                                   : record.status === 'late'
-                                  ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                  : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                              }`}>
+                                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                }`}>
                                 {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
                               </span>
                             </td>
